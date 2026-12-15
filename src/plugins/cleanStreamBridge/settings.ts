@@ -7,25 +7,37 @@
 import { definePluginSettings } from "@api/Settings";
 import { OptionType } from "@utils/types";
 
-import { VirtualDeviceSelector } from "./components/SettingsComponents";
+import { CsbBrowserLauncher, CsbKeybindRecorder, CsbMonitorSelector } from "./components/SettingsComponents";
 
 export const settings = definePluginSettings({
-    deviceSelector: {
+    browserLauncher: {
         type: OptionType.COMPONENT,
-        component: VirtualDeviceSelector
+        component: CsbBrowserLauncher
     },
-    selectedDeviceId: {
+    hotkeyRecorder: {
+        type: OptionType.COMPONENT,
+        component: CsbKeybindRecorder
+    },
+    monitorSelector: {
+        type: OptionType.COMPONENT,
+        component: CsbMonitorSelector
+    },
+    hotkey: {
         type: OptionType.STRING,
-        description: "Seçili sanal capture cihaz kimliği",
+        description: "Tam ekran yayın kısayol tuşu",
         default: "",
         hidden: true
     },
-    bridgeBitrateMbps: {
-        type: OptionType.SLIDER,
-        description: "Köprü Yayın Bitrate (Mbps) — Sanal Capture Kartı aktarımı için hedef bitrate",
-        default: 20,
-        markers: [5, 10, 15, 20, 30, 40, 50],
-        stickToMarkers: false
+    selectedMonitorId: {
+        type: OptionType.STRING,
+        description: "Seçili monitör kimliği",
+        default: "",
+        hidden: true
+    },
+    includeSystemAudio: {
+        type: OptionType.BOOLEAN,
+        description: "Hızlı Tam Ekran Yayınında Sistem Sesini Dahil Et",
+        default: true
     },
     browserChoice: {
         type: OptionType.SELECT,
@@ -40,7 +52,7 @@ export const settings = definePluginSettings({
     },
     enableBlackFrameGuard: {
         type: OptionType.BOOLEAN,
-        description: "Otomatik Siyah Ekran Algılayıcı (yayın sırasında 1.5 sn aralıkla siyah kare kontrolü)",
-        default: true
+        description: "Otomatik Siyah Ekran Algılayıcı (isteğe bağlı — yayın akışını periyodik kontrol eder)",
+        default: false
     }
 });

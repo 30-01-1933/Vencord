@@ -7,14 +7,18 @@
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Logger } from "@utils/Logger";
-import definePlugin from "@utils/types";
-import { ApplicationStreamingStore, Menu, UserStore } from "@webpack/common";
+import definePlugin, { PluginNative } from "@utils/types";
+import { ApplicationStreamingStore, Menu, showToast, UserStore } from "@webpack/common";
+
+import type { BrowserChoice } from "./native";
 
 import { StreamBridgePanel } from "./components/StreamBridgePanel";
 import { settings } from "./settings";
 import managedStyle from "./styles.css?managed";
 import { startBlackFrameWatchdog, stopBlackFrameWatchdog } from "./utils/blackFrameGuard";
-import { cleanupVirtualCapture } from "./utils/captureBridge";
+import { startFreezeMonitor, stopFreezeMonitor } from "./utils/freezeMonitor";
+import { registerCsbGlobalHotkey, unregisterCsbGlobalHotkey } from "./utils/hotkeyController";
+import { startModalInjector, stopModalInjector } from "./utils/modalInjector";
 
 const logger = new Logger("CleanStreamBridge");
 
@@ -33,6 +37,31 @@ const streamBridgeMenuPatch: NavContextMenuPatchCallback = children => {
     );
 };
 
+const voiceChannelMenuPatch: NavContextMenuPatchCallback = (children, { channel }: { channel?: any; }) => {
+    if (!channel?.isVocal?.()) return;
+    children.push(
+        <Menu.MenuSeparator key="csb-vc-sep" />,
+        <Menu.MenuItem
+            id="csb-launch-clean-browser"
+            key="csb-launch-clean-browser"
+            label="Temiz Yayın Tarayıcısı Başlat"
+            action={async () => {
+                const native = (VencordNative?.pluginHelpers as any)?.CleanStreamBridge as PluginNative<typeof import("./native")> | undefined;
+                if (!native?.launchCleanBrowser) {
+                    showToast({ text: "Native modül henüz yüklenmedi. Discord'u tamamen kapatıp açın.", variant: "critical" });
+                    return;
+                }
+                const choice = (settings.store.browserChoice ?? "auto") as BrowserChoice;
+                const res = await native.launchCleanBrowser(choice);
+                showToast({
+                    text: res.ok ? `Temiz yayın tarayıcısı başlatıldı: ${res.browserName}` : (res.error ?? "Tarayıcı başlatılamadı."),
+                    variant: res.ok ? "success" : "critical"
+                });
+            }}
+        />
+    );
+};
+
 function isOwnStreamEvent(data: { streamKey?: string; }): boolean {
     const userId = UserStore?.getCurrentUser?.()?.id;
     if (!userId || !data?.streamKey) return true;
@@ -41,23 +70,36 @@ function isOwnStreamEvent(data: { streamKey?: string; }): boolean {
 
 export default definePlugin({
     name: "CleanStreamBridge",
-    description: "Sanal capture kartı/kamera yönlendirme, siyah ekran önleyici temiz yayın tarayıcısı ve otomatik siyah kare algılayıcı.",
+    description: "Temiz yayın tarayıcısı, hızlı tam ekran yayın kısayolu ve siyah kare algılayıcı.",
     authors: [{ name: "T", id: 848552637392879636n }],
     tags: ["Voice", "Utility"],
     settings,
     managedStyle,
 
     start() {
+        startModalInjector();
+
+        if (settings.store.hotkey) {
+            void registerCsbGlobalHotkey(settings.store.hotkey, () => ({
+                shortcut: settings.store.hotkey,
+                monitorId: settings.store.selectedMonitorId,
+                includeSystemAudio: settings.store.includeSystemAudio
+            }));
+        }
+
         if (ApplicationStreamingStore?.getCurrentUserActiveStream?.()) {
             startBlackFrameWatchdog(settings.store.enableBlackFrameGuard);
+            startFreezeMonitor();
         }
         logger.info("CleanStreamBridge başlatıldı.");
     },
 
     stop() {
+        stopModalInjector();
+        void unregisterCsbGlobalHotkey();
         stopBlackFrameWatchdog();
-        cleanupVirtualCapture();
-        logger.info("CleanStreamBridge durduruldu ve tüm kaynaklar temizlendi.");
+        stopFreezeMonitor();
+        logger.info("CleanStreamBridge durduruldu.");
     },
 
     flux: {
@@ -65,21 +107,23 @@ export default definePlugin({
             if (!isOwnStreamEvent(data)) return;
             window.setTimeout(() => {
                 startBlackFrameWatchdog(settings.store.enableBlackFrameGuard);
+                startFreezeMonitor();
             }, 600);
         },
         STREAM_DELETE(data: { streamKey?: string; }) {
             if (!isOwnStreamEvent(data)) return;
             stopBlackFrameWatchdog();
-            cleanupVirtualCapture();
+            stopFreezeMonitor();
         },
         STREAM_STOP(data: { streamKey?: string; }) {
             if (!isOwnStreamEvent(data)) return;
             stopBlackFrameWatchdog();
-            cleanupVirtualCapture();
+            stopFreezeMonitor();
         }
     },
 
     contextMenus: {
+        "channel-context": voiceChannelMenuPatch,
         "manage-streams": streamBridgeMenuPatch,
         "stream-context": streamBridgeMenuPatch
     }

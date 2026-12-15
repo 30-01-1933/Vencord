@@ -5,7 +5,7 @@
  */
 
 import { spawn } from "child_process";
-import { IpcMainInvokeEvent } from "electron";
+import { globalShortcut, IpcMainInvokeEvent } from "electron";
 import { existsSync, mkdirSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
@@ -139,4 +139,42 @@ export async function launchCleanBrowser(
             error: err?.message ?? "Tarayıcı başlatılamadı."
         };
     }
+}
+
+let registeredFallback: string | null = null;
+
+export async function registerFallbackShortcut(e: IpcMainInvokeEvent, accelerator: string): Promise<boolean> {
+    if (registeredFallback) {
+        try {
+            globalShortcut.unregister(registeredFallback);
+        } catch {
+            // Ignore cleanup errors
+        }
+        registeredFallback = null;
+    }
+
+    if (!accelerator) return false;
+
+    const webContents = e.sender;
+    try {
+        const ok = globalShortcut.register(accelerator, () => {
+            if (!webContents.isDestroyed()) {
+                webContents.executeJavaScript("window.__csbStreamToggle?.()").catch(() => { });
+            }
+        });
+        if (ok) registeredFallback = accelerator;
+        return ok;
+    } catch {
+        return false;
+    }
+}
+
+export async function unregisterFallbackShortcut(): Promise<void> {
+    if (!registeredFallback) return;
+    try {
+        globalShortcut.unregister(registeredFallback);
+    } catch {
+        // Ignore cleanup errors
+    }
+    registeredFallback = null;
 }
