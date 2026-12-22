@@ -43,12 +43,17 @@ function findRepoDir(overridePath?: string): string | null {
     return null;
 }
 
+const PORTABLE_TOOLS_DIR = "C:\\Users\\T\\.gemini\\antigravity\\brain\\dcba2881-2e81-4287-9bc8-33e08733329f\\scratch\\tools";
+const PORTABLE_NODE_DIR = join(PORTABLE_TOOLS_DIR, "node-v22.14.0-win-x64");
+const PORTABLE_GIT_BIN = join(PORTABLE_TOOLS_DIR, "mingit", "cmd");
+
 function findExecutable(name: "git" | "pnpm"): string {
     if (name === "git") {
         const gitPaths = [
             "C:\\Program Files\\Git\\cmd\\git.exe",
             "C:\\Program Files (x86)\\Git\\cmd\\git.exe",
-            join(homedir(), "AppData", "Local", "Programs", "Git", "cmd", "git.exe")
+            join(homedir(), "AppData", "Local", "Programs", "Git", "cmd", "git.exe"),
+            join(PORTABLE_GIT_BIN, "git.exe")
         ];
         for (const p of gitPaths) {
             if (existsSync(p)) return p;
@@ -58,12 +63,24 @@ function findExecutable(name: "git" | "pnpm"): string {
 
     const pnpmPaths = [
         join(process.env.APPDATA ?? "", "npm", "pnpm.cmd"),
-        "C:\\Program Files\\nodejs\\pnpm.cmd"
+        "C:\\Program Files\\nodejs\\pnpm.cmd",
+        join(PORTABLE_NODE_DIR, "pnpm.cmd")
     ];
     for (const p of pnpmPaths) {
         if (p && existsSync(p)) return p;
     }
     return process.platform === "win32" ? "pnpm.cmd" : "pnpm";
+}
+
+function buildExecEnv(): NodeJS.ProcessEnv {
+    const extraDirs: string[] = [];
+    if (existsSync(PORTABLE_NODE_DIR)) extraDirs.push(PORTABLE_NODE_DIR);
+    if (existsSync(PORTABLE_GIT_BIN)) extraDirs.push(PORTABLE_GIT_BIN);
+    if (!extraDirs.length) return process.env;
+    return {
+        ...process.env,
+        PATH: `${extraDirs.join(";")};${process.env.PATH ?? ""}`
+    };
 }
 
 function runCmd(cmd: string, args: string[], cwd: string, timeoutMs = 120000): Promise<string> {
@@ -75,11 +92,15 @@ function runCmd(cmd: string, args: string[], cwd: string, timeoutMs = 120000): P
                 cwd,
                 timeout: timeoutMs,
                 windowsHide: true,
+                env: buildExecEnv(),
                 shell: process.platform === "win32" && cmd.toLowerCase().endsWith(".cmd")
             },
             (err, stdout, stderr) => {
                 if (err) {
-                    reject(new Error((stderr || stdout || err.message).trim()));
+                    const msg = (err as any)?.code === "ENOENT"
+                        ? `'${cmd}' bu bilgisayarda bulunamadı. Lütfen Git / Node.js kurulu olduğundan emin olun.`
+                        : (stderr || stdout || err.message).trim();
+                    reject(new Error(msg));
                     return;
                 }
                 resolve((stdout || "").trim());
