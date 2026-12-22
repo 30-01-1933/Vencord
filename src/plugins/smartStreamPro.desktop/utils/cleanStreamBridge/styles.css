@@ -1,0 +1,308 @@
+/* CleanStreamBridge Standalone Styles */
+
+.csb-panel {
+    margin-top: 6px;
+    padding: 10px;
+    border-radius: 8px;
+    min-width: 280px;
+    max-width: 340px;
+    background: var(--background-secondary, #2b2d31);
+    border: 1px solid var(--background-modifier-accent, rgba(255, 255, 255, 0.08));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--text-normal, #dbdee1);
+}
+
+.csb-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.csb-header-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.csb-chevron {
+    font-size: 11px;
+    color: var(--text-muted, #949ba4);
+}
+
+.csb-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--header-primary, #f2f3f5);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.csb-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.csb-badge-standard {
+    background: rgba(148, 155, 164, 0.16);
+    color: #b5bac1;
+    border: 1px solid rgba(148, 155, 164, 0.3);
+}
+
+.csb-badge-virtual {
+    background: rgba(35, 165, 90, 0.18);
+    color: #45d182;
+    border: 1px solid rgba(35, 165, 90, 0.35);
+}
+
+.csb-badge-warning {
+    background: rgba(240, 178, 50, 0.2);
+    color: #f0b232;
+    border: 1px solid rgba(240, 178, 50, 0.45);
+}
+
+.csb-body {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-top: 2px;
+}
+
+.csb-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.csb-btn {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--background-modifier-accent, rgba(255, 255, 255, 0.1));
+    background: var(--background-tertiary, #1e1f22);
+    color: var(--text-normal, #f2f3f5);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.csb-btn:hover:not(:disabled) {
+    background: var(--background-modifier-hover, rgba(255, 255, 255, 0.08));
+}
+
+.csb-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.csb-btn-primary {
+    background: var(--brand-experiment, #5865f2);
+    border-color: var(--brand-experiment, #5865f2);
+    color: #ffffff;
+}
+
+.csb-btn-primary:hover:not(:disabled) {
+    background: var(--brand-experiment-560, #4752c4);
+}
+
+.csb-btn-danger {
+    background: rgba(218, 55, 60, 0.22);
+    border-color: rgba(218, 55, 60, 0.5);
+    color: #ff9c9e;
+}
+
+.csb-warning-card {
+    padding: 9px;
+    border-radius: 7px;
+    background: rgba(240, 178, 50, 0.12);
+    border: 1px solid rgba(240, 178, 50, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.csb-warning-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f0b232;
+}
+
+.csb-warning-desc {
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--text-normal, #dbdee1);
+}
+
+.csb-recovery-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+/* Settings Component */
+.csb-setting-card {
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--background-secondary, #2b2d31);
+    border: 1px solid var(--background-modifier-accent, rgba(255, 255, 255, 0.08));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.csb-setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.csb-select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--background-modifier-accent, rgba(255, 255, 255, 0.12));
+    background: var(--input-background, #1e1f22);
+    color: var(--text-normal, #f2f3f5);
+    font-size: 13px;
+    outline: none;
+}
+
+.csb-select:focus {
+    border-color: var(--brand-experiment, #5865f2);
+}
+
+.csb-monitor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 10px;
+}
+
+.csb-monitor-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background: var(--background-tertiary, #1e1f22);
+    color: var(--text-normal, #dbdee1);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.csb-monitor-card:hover {
+    background: var(--background-modifier-hover, rgba(255, 255, 255, 0.06));
+}
+
+.csb-monitor-selected {
+    border-color: var(--brand-experiment, #5865f2);
+    background: rgba(88, 101, 242, 0.12);
+}
+
+.csb-monitor-thumb {
+    width: 100%;
+    height: 92px;
+    object-fit: cover;
+    border-radius: 5px;
+    background: #111214;
+}
+
+.csb-monitor-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--text-muted, #949ba4);
+}
+
+.csb-monitor-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.csb-monitor-name {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.csb-monitor-res {
+    font-size: 11px;
+    color: var(--text-muted, #949ba4);
+}
+
+.csb-modal-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 4px 16px 0;
+}
+
+.csb-modal-launch-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(88, 101, 242, 0.5);
+    background: rgba(88, 101, 242, 0.18);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.csb-modal-launch-btn:hover:not(:disabled) {
+    background: var(--brand-experiment, #5865f2);
+    border-color: var(--brand-experiment, #5865f2);
+}
+
+.csb-modal-launch-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@keyframes csb-freeze-pulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(240, 178, 50, 0.55);
+    }
+    50% {
+        transform: scale(1.08);
+        box-shadow: 0 0 8px 2px rgba(240, 178, 50, 0.7);
+    }
+}
+
+.csb-freeze-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 20;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #f0b232;
+    color: #111214;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 20px;
+    text-align: center;
+    cursor: help;
+    user-select: none;
+    animation: csb-freeze-pulse 1.5s ease-in-out infinite;
+}

@@ -36,7 +36,7 @@ function scheduleCheck(delayMs: number, mute: boolean, silentIfMissing = true): 
 
 function isOwnStreamEvent(data: { streamKey?: string; }): boolean {
     const userId = UserStore?.getCurrentUser?.()?.id;
-    if (!userId || !data?.streamKey) return true;
+    if (!userId || !data?.streamKey) return false;
     return data.streamKey.endsWith(userId);
 }
 
@@ -121,22 +121,23 @@ export default definePlugin({
     flux: {
         STREAM_CREATE(data: { streamKey?: string; }) {
             if (!settings.store.muteOnStreamStart || !isOwnStreamEvent(data)) return;
-            scheduleCheck(400, true, true);
-            scheduleCheck(1800, true, true);
-            scheduleCheck(4000, true, true);
+            clearPendingTimers();
+            scheduleCheck(1000, true, true);
         },
         STREAM_START(data: { streamKey?: string; }) {
             if (!settings.store.muteOnStreamStart || !isOwnStreamEvent(data)) return;
-            scheduleCheck(400, true, true);
-            scheduleCheck(1800, true, true);
+            clearPendingTimers();
+            scheduleCheck(1000, true, true);
         },
         STREAM_DELETE(data: { streamKey?: string; }) {
             if (!settings.store.unmuteOnStreamEnd || !isOwnStreamEvent(data)) return;
-            scheduleCheck(400, false, true);
+            clearPendingTimers();
+            scheduleCheck(500, false, true);
         },
         STREAM_STOP(data: { streamKey?: string; }) {
             if (!settings.store.unmuteOnStreamEnd || !isOwnStreamEvent(data)) return;
-            scheduleCheck(400, false, true);
+            clearPendingTimers();
+            scheduleCheck(500, false, true);
         }
     },
 
