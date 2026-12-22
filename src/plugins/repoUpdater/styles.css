@@ -1,0 +1,73 @@
+/* RepoUpdater Styles */
+
+.ru-card {
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--background-secondary, #2b2d31);
+    border: 1px solid var(--background-modifier-accent, rgba(255, 255, 255, 0.08));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ru-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.ru-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.ru-badge-ok {
+    background: rgba(35, 165, 90, 0.18);
+    color: #45d182;
+    border: 1px solid rgba(35, 165, 90, 0.4);
+}
+
+.ru-badge-update {
+    background: rgba(88, 101, 242, 0.22);
+    color: #a8b2ff;
+    border: 1px solid rgba(88, 101, 242, 0.45);
+}
+
+.ru-badge-warn {
+    background: rgba(240, 178, 50, 0.2);
+    color: #f0b232;
+    border: 1px solid rgba(240, 178, 50, 0.45);
+}
+
+.ru-badge-idle {
+    background: rgba(148, 155, 164, 0.16);
+    color: #b5bac1;
+    border: 1px solid rgba(148, 155, 164, 0.3);
+}
+
+.ru-path {
+    font-size: 11px;
+    color: var(--text-muted, #949ba4);
+    word-break: break-all;
+}
+
+.ru-commits {
+    margin: 0;
+    padding: 8px 10px 8px 24px;
+    border-radius: 6px;
+    background: var(--background-tertiary, #1e1f22);
+    color: var(--text-normal, #dbdee1);
+    font-size: 11.5px;
+    line-height: 1.45;
+}
+
+.ru-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}

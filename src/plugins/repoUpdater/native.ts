@@ -1,0 +1,179 @@
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+import { execFile } from "child_process";
+import { app, IpcMainInvokeEvent } from "electron";
+import { existsSync } from "fs";
+import { homedir } from "os";
+import { dirname, join } from "path";
+
+export interface UpdateCheckResult {
+    ok: boolean;
+    repoDir?: string;
+    behindCount: number;
+    commits: string[];
+    error?: string;
+}
+
+export interface PullBuildResult {
+    ok: boolean;
+    repoDir?: string;
+    ranInstall: boolean;
+    output?: string;
+    error?: string;
+}
+
+function findRepoDir(overridePath?: string): string | null {
+    const candidates: string[] = [];
+    if (overridePath?.trim()) candidates.push(overridePath.trim());
+    if (process.env.VENCORD_USER_DATA_DIR) candidates.push(process.env.VENCORD_USER_DATA_DIR);
+    candidates.push(join(homedir(), "Vencord"));
+    // Current dev directory when running from Vencord's dist/
+    candidates.push(dirname(__dirname));
+    candidates.push(join(homedir(), ".gemini", "antigravity", "scratch", "Vencord"));
+
+    for (const dir of candidates) {
+        if (dir && existsSync(join(dir, ".git")) && existsSync(join(dir, "package.json"))) {
+            return dir;
+        }
+    }
+    return null;
+}
+
+function findExecutable(name: "git" | "pnpm"): string {
+    if (name === "git") {
+        const gitPaths = [
+            "C:\\Program Files\\Git\\cmd\\git.exe",
+            "C:\\Program Files (x86)\\Git\\cmd\\git.exe",
+            join(homedir(), "AppData", "Local", "Programs", "Git", "cmd", "git.exe")
+        ];
+        for (const p of gitPaths) {
+            if (existsSync(p)) return p;
+        }
+        return "git";
+    }
+
+    const pnpmPaths = [
+        join(process.env.APPDATA ?? "", "npm", "pnpm.cmd"),
+        "C:\\Program Files\\nodejs\\pnpm.cmd"
+    ];
+    for (const p of pnpmPaths) {
+        if (p && existsSync(p)) return p;
+    }
+    return process.platform === "win32" ? "pnpm.cmd" : "pnpm";
+}
+
+function runCmd(cmd: string, args: string[], cwd: string, timeoutMs = 120000): Promise<string> {
+    return new Promise((resolve, reject) => {
+        execFile(
+            cmd,
+            args,
+            {
+                cwd,
+                timeout: timeoutMs,
+                windowsHide: true,
+                shell: process.platform === "win32" && cmd.toLowerCase().endsWith(".cmd")
+            },
+            (err, stdout, stderr) => {
+                if (err) {
+                    reject(new Error((stderr || stdout || err.message).trim()));
+                    return;
+                }
+                resolve((stdout || "").trim());
+            }
+        );
+    });
+}
+
+export async function checkRepoUpdates(
+    _e: IpcMainInvokeEvent,
+    overridePath?: string
+): Promise<UpdateCheckResult> {
+    const repoDir = findRepoDir(overridePath);
+    if (!repoDir) {
+        return {
+            ok: false,
+            behindCount: 0,
+            commits: [],
+            error: "Vencord Git klasörü bulunamadı. Ayarlardan klasör yolunu belirtin (ör. C:\\Users\\...\\Vencord)."
+        };
+    }
+
+    const git = findExecutable("git");
+    try {
+        await runCmd(git, ["fetch", "--quiet"], repoDir, 30000);
+        const countOut = await runCmd(git, ["rev-list", "--count", "HEAD..origin/main"], repoDir, 15000)
+            .catch(() => runCmd(git, ["rev-list", "--count", "HEAD..@{u}"], repoDir, 15000));
+        const behindCount = parseInt(countOut || "0", 10) || 0;
+
+        let commits: string[] = [];
+        if (behindCount > 0) {
+            const logOut = await runCmd(git, ["log", "--oneline", "-n", "6", "HEAD..origin/main"], repoDir, 15000)
+                .catch(() => "");
+            commits = logOut ? logOut.split(/\r?\n/).filter(Boolean) : [];
+        }
+
+        return { ok: true, repoDir, behindCount, commits };
+    } catch (err: any) {
+        return {
+            ok: false,
+            repoDir,
+            behindCount: 0,
+            commits: [],
+            error: err?.message ?? "Güncelleme kontrolü başarısız oldu."
+        };
+    }
+}
+
+export async function pullAndBuild(
+    _e: IpcMainInvokeEvent,
+    overridePath?: string
+): Promise<PullBuildResult> {
+    const repoDir = findRepoDir(overridePath);
+    if (!repoDir) {
+        return {
+            ok: false,
+            ranInstall: false,
+            error: "Vencord Git klasörü bulunamadı."
+        };
+    }
+
+    const git = findExecutable("git");
+    const pnpm = findExecutable("pnpm");
+
+    try {
+        await runCmd(git, ["fetch", "--quiet"], repoDir, 30000);
+        const changedFiles = await runCmd(git, ["diff", "--name-only", "HEAD..origin/main"], repoDir, 15000)
+            .catch(() => "");
+        const needsInstall = /package\.json|pnpm-lock\.yaml/i.test(changedFiles);
+
+        await runCmd(git, ["pull", "--ff-only"], repoDir, 60000);
+
+        if (needsInstall) {
+            await runCmd(pnpm, ["install"], repoDir, 180000);
+        }
+
+        const buildOut = await runCmd(pnpm, ["build"], repoDir, 120000);
+        return {
+            ok: true,
+            repoDir,
+            ranInstall: needsInstall,
+            output: buildOut.slice(-400)
+        };
+    } catch (err: any) {
+        return {
+            ok: false,
+            repoDir,
+            ranInstall: false,
+            error: err?.message ?? "Güncelleme veya derleme sırasında hata oluştu."
+        };
+    }
+}
+
+export async function restartDiscord(): Promise<void> {
+    app.relaunch();
+    app.exit(0);
+}
