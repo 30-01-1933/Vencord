@@ -23,11 +23,32 @@ export interface NitroStatus {
 
 type BitrateListener = (mbps: number) => void;
 const listeners = new Set<BitrateListener>();
-const patchedQualityManagers = new WeakSet<object>();
+const originalGetGoliveQualityMap = new Map<any, (...args: any[]) => any>();
 
 let activeBitrateMbps = 20;
 let lockBitrateEnabled = true;
 let isEnforcing = false;
+let pluginActive = false;
+
+export function setBitratePatcherActive(active: boolean): void {
+    pluginActive = active;
+    if (!active) {
+        restoreAllQualityManagers();
+    }
+}
+
+export function restoreAllQualityManagers(): void {
+    for (const [vqm, origFn] of originalGetGoliveQualityMap.entries()) {
+        try {
+            if (vqm) {
+                vqm.getGoliveQuality = origFn;
+            }
+        } catch {
+            // Ignore stale objects
+        }
+    }
+    originalGetGoliveQualityMap.clear();
+}
 
 export function subscribeBitrateChange(listener: BitrateListener): () => void {
     listeners.add(listener);
@@ -103,17 +124,18 @@ export function applyBitrateToConnection(
     lock = lockBitrateEnabled,
     triggerUpdate = true
 ): void {
-    if (!conn || isEnforcing) return;
+    if (!conn || isEnforcing || !pluginActive) return;
 
     isEnforcing = true;
     try {
         const vqm = conn.videoQualityManager;
         if (vqm) {
-            if (!patchedQualityManagers.has(vqm) && typeof vqm.getGoliveQuality === "function") {
-                patchedQualityManagers.add(vqm);
+            if (!originalGetGoliveQualityMap.has(vqm) && typeof vqm.getGoliveQuality === "function") {
                 const origGetGoliveQuality = vqm.getGoliveQuality.bind(vqm);
+                originalGetGoliveQualityMap.set(vqm, origGetGoliveQuality);
                 vqm.getGoliveQuality = (...args: any[]) => {
                     const res = origGetGoliveQuality(...args);
+                    if (!pluginActive) return res;
                     const targetBps = getTargetBitrateBps();
                     if (res && typeof res === "object") {
                         res.bitrateMax = targetBps;

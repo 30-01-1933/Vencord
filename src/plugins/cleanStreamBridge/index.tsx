@@ -21,8 +21,17 @@ import { registerCsbGlobalHotkey, unregisterCsbGlobalHotkey } from "./utils/hotk
 import { startModalInjector, stopModalInjector } from "./utils/modalInjector";
 
 const logger = new Logger("CleanStreamBridge");
+const pendingTimers = new Set<number>();
+
+function clearPendingTimers(): void {
+    for (const id of pendingTimers) {
+        window.clearTimeout(id);
+    }
+    pendingTimers.clear();
+}
 
 const streamBridgeMenuPatch: NavContextMenuPatchCallback = children => {
+    if (!settings.store.showInStreamMenu) return;
     children.push(
         <Menu.MenuSeparator key="csb-sep" />,
         <Menu.MenuControlItem
@@ -38,7 +47,7 @@ const streamBridgeMenuPatch: NavContextMenuPatchCallback = children => {
 };
 
 const voiceChannelMenuPatch: NavContextMenuPatchCallback = (children, { channel }: { channel?: any; }) => {
-    if (!channel?.isVocal?.()) return;
+    if (!settings.store.showInChannelMenu || !channel?.isVocal?.()) return;
     children.push(
         <Menu.MenuSeparator key="csb-vc-sep" />,
         <Menu.MenuItem
@@ -64,7 +73,7 @@ const voiceChannelMenuPatch: NavContextMenuPatchCallback = (children, { channel 
 
 function isOwnStreamEvent(data: { streamKey?: string; }): boolean {
     const userId = UserStore?.getCurrentUser?.()?.id;
-    if (!userId || !data?.streamKey) return true;
+    if (!userId || !data?.streamKey) return false;
     return data.streamKey.endsWith(userId);
 }
 
@@ -95,6 +104,7 @@ export default definePlugin({
     },
 
     stop() {
+        clearPendingTimers();
         stopModalInjector();
         void unregisterCsbGlobalHotkey();
         stopBlackFrameWatchdog();
@@ -105,18 +115,23 @@ export default definePlugin({
     flux: {
         STREAM_CREATE(data: { streamKey?: string; }) {
             if (!isOwnStreamEvent(data)) return;
-            window.setTimeout(() => {
+            clearPendingTimers();
+            const id = window.setTimeout(() => {
+                pendingTimers.delete(id);
                 startBlackFrameWatchdog(settings.store.enableBlackFrameGuard);
                 startFreezeMonitor();
             }, 600);
+            pendingTimers.add(id);
         },
         STREAM_DELETE(data: { streamKey?: string; }) {
             if (!isOwnStreamEvent(data)) return;
+            clearPendingTimers();
             stopBlackFrameWatchdog();
             stopFreezeMonitor();
         },
         STREAM_STOP(data: { streamKey?: string; }) {
             if (!isOwnStreamEvent(data)) return;
+            clearPendingTimers();
             stopBlackFrameWatchdog();
             stopFreezeMonitor();
         }

@@ -5,7 +5,7 @@
  */
 
 import { spawn } from "child_process";
-import { globalShortcut, IpcMainInvokeEvent } from "electron";
+import { app, globalShortcut, IpcMainInvokeEvent } from "electron";
 import { existsSync, mkdirSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
@@ -142,8 +142,24 @@ export async function launchCleanBrowser(
 }
 
 let registeredFallback: string | null = null;
+let willQuitRegistered = false;
+
+function ensureWillQuitCleanup(): void {
+    if (willQuitRegistered) return;
+    willQuitRegistered = true;
+    app.on("will-quit", () => {
+        if (!registeredFallback) return;
+        try {
+            globalShortcut.unregister(registeredFallback);
+        } catch {
+            // Ignore cleanup errors on exit
+        }
+        registeredFallback = null;
+    });
+}
 
 export async function registerFallbackShortcut(e: IpcMainInvokeEvent, accelerator: string): Promise<boolean> {
+    ensureWillQuitCleanup();
     if (registeredFallback) {
         try {
             globalShortcut.unregister(registeredFallback);

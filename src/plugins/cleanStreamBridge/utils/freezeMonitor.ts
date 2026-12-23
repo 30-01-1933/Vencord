@@ -15,6 +15,9 @@ let prevFramesDropped = 0;
 let prevPacketsLost = 0;
 let prevNackCount = 0;
 let initializedSample = false;
+let isCheckingHealth = false;
+let mutatedContainer: HTMLElement | null = null;
+let prevContainerPosition: string | null = null;
 
 function findStreamTileContainer(): HTMLElement | null {
     // Bottom-left active stream panel / mini preview card in Discord's sidebar
@@ -35,11 +38,20 @@ function findStreamTileContainer(): HTMLElement | null {
     return stopBtn?.closest('[class*="panel_"], [class*="container_"]') as HTMLElement | null;
 }
 
+function restoreContainerPosition(): void {
+    if (mutatedContainer && prevContainerPosition !== null) {
+        mutatedContainer.style.position = prevContainerPosition;
+    }
+    mutatedContainer = null;
+    prevContainerPosition = null;
+}
+
 function setFreezeBadge(visible: boolean, reason?: string): void {
     const existing = document.getElementById(BADGE_ID);
 
     if (!visible) {
         existing?.remove();
+        restoreContainerPosition();
         return;
     }
 
@@ -52,6 +64,8 @@ function setFreezeBadge(visible: boolean, reason?: string): void {
     }
 
     if (getComputedStyle(container).position === "static") {
+        mutatedContainer = container;
+        prevContainerPosition = container.style.position;
         container.style.position = "relative";
     }
 
@@ -64,6 +78,8 @@ function setFreezeBadge(visible: boolean, reason?: string): void {
 }
 
 async function checkStreamHealth(): Promise<void> {
+    if (isCheckingHealth) return;
+    isCheckingHealth = true;
     try {
         const engine = MediaEngineStore?.getMediaEngine?.();
         if (!engine || typeof engine.eachConnection !== "function") {
@@ -140,6 +156,8 @@ async function checkStreamHealth(): Promise<void> {
         }
     } catch {
         setFreezeBadge(false);
+    } finally {
+        isCheckingHealth = false;
     }
 }
 
@@ -156,6 +174,7 @@ export function stopFreezeMonitor(): void {
         pollTimer = null;
     }
     initializedSample = false;
+    isCheckingHealth = false;
     prevFramesEncoded = 0;
     prevFramesDropped = 0;
     prevPacketsLost = 0;

@@ -16,6 +16,7 @@ let sampleVideo: HTMLVideoElement | null = null;
 let sampleCanvas: HTMLCanvasElement | null = null;
 let sampleCtx: CanvasRenderingContext2D | null = null;
 let boundTrackId: string | null = null;
+let isTicking = false;
 
 const SAMPLE_INTERVAL_MS = 1500;
 const CONSECUTIVE_THRESHOLD = 3;
@@ -81,31 +82,38 @@ function measureSampleLuminance(): number | null {
 }
 
 async function tickWatchdog(): Promise<void> {
-    const track = getOutgoingStreamVideoTrack();
-    if (!track) {
-        consecutiveBlackCount = 0;
-        return;
-    }
-
-    if (!ensureSamplingElements() || !sampleVideo) return;
-
-    if (boundTrackId !== track.id) {
-        boundTrackId = track.id;
-        sampleVideo.srcObject = new MediaStream([track]);
-        await sampleVideo.play().catch(() => { });
-    }
-
-    const avgLum = measureSampleLuminance();
-    if (avgLum === null) return;
-
-    if (avgLum < LUMINANCE_THRESHOLD) {
-        consecutiveBlackCount += 1;
-        if (consecutiveBlackCount >= CONSECUTIVE_THRESHOLD) {
-            notifyBlackFrame(true);
+    if (isTicking) return;
+    isTicking = true;
+    try {
+        const track = getOutgoingStreamVideoTrack();
+        if (!track) {
+            consecutiveBlackCount = 0;
+            return;
         }
-    } else {
-        consecutiveBlackCount = 0;
-        notifyBlackFrame(false);
+
+        if (!ensureSamplingElements() || !sampleVideo) return;
+
+        if (boundTrackId !== track.id) {
+            boundTrackId = track.id;
+            sampleVideo.srcObject = new MediaStream([track]);
+            await sampleVideo.play().catch(() => { });
+            if (watchdogTimer === null) return;
+        }
+
+        const avgLum = measureSampleLuminance();
+        if (avgLum === null) return;
+
+        if (avgLum < LUMINANCE_THRESHOLD) {
+            consecutiveBlackCount += 1;
+            if (consecutiveBlackCount >= CONSECUTIVE_THRESHOLD) {
+                notifyBlackFrame(true);
+            }
+        } else {
+            consecutiveBlackCount = 0;
+            notifyBlackFrame(false);
+        }
+    } finally {
+        isTicking = false;
     }
 }
 
@@ -139,6 +147,7 @@ export function stopBlackFrameWatchdog(): void {
     sampleCanvas = null;
     sampleCtx = null;
     boundTrackId = null;
+    isTicking = false;
     consecutiveBlackCount = 0;
     notifyBlackFrame(false);
 }

@@ -39,5 +39,10 @@ export const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         description: "Otomatik ses kapatıldığında bildirim (Toast) göster",
         default: true
+    },
+    showInStreamMenu: {
+        type: OptionType.BOOLEAN,
+        description: "Aktif yayın menüsünde 'Sonar'da Discord Sesini Kapat' seçeneğini göster",
+        default: true
     }
 });

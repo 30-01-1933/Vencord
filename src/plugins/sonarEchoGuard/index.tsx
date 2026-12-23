@@ -86,6 +86,7 @@ async function enforceDiscordMute(mute: boolean, silentIfMissing = true): Promis
 }
 
 const streamContextPatch: NavContextMenuPatchCallback = children => {
+    if (!settings.store.showInStreamMenu) return;
     children.push(
         <Menu.MenuSeparator key="seg-sep" />,
         <Menu.MenuItem

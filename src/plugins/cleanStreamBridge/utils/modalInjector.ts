@@ -58,6 +58,12 @@ async function handleLaunchFromModal(btn: HTMLButtonElement): Promise<void> {
 }
 
 function tryInjectButton(): void {
+    const store = (Settings.plugins as any).CleanStreamBridge ?? {};
+    if (store.showInGoLiveModal === false) {
+        document.querySelectorAll(`#${BUTTON_ID}`).forEach(el => el.parentElement?.remove());
+        return;
+    }
+
     const dialogs = document.querySelectorAll('div[role="dialog"]');
     for (const dialog of dialogs) {
         if (!isGoLivePickerDialog(dialog)) continue;
@@ -87,18 +93,44 @@ function tryInjectButton(): void {
 }
 
 let observer: MutationObserver | null = null;
+let rafId: number | null = null;
+
+function scheduleInjectCheck(): void {
+    if (rafId !== null) return;
+    rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        tryInjectButton();
+    });
+}
+
+function nodeMightContainDialog(node: Node): boolean {
+    if (node.nodeType !== Node.ELEMENT_NODE) return false;
+    const el = node as Element;
+    return el.getAttribute("role") === "dialog" || el.querySelector?.('[role="dialog"]') !== null;
+}
 
 export function startModalInjector(): void {
     stopModalInjector();
     tryInjectButton();
 
-    observer = new MutationObserver(() => {
-        tryInjectButton();
+    observer = new MutationObserver(mutations => {
+        for (const mutation of mutations) {
+            for (const added of mutation.addedNodes) {
+                if (nodeMightContainDialog(added)) {
+                    scheduleInjectCheck();
+                    return;
+                }
+            }
+        }
     });
     observer.observe(document.body, { childList: true, subtree: true });
 }
 
 export function stopModalInjector(): void {
+    if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+    }
     if (observer) {
         observer.disconnect();
         observer = null;

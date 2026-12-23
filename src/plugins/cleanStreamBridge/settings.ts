@@ -54,5 +54,20 @@ export const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         description: "Otomatik Siyah Ekran Algılayıcı (isteğe bağlı — yayın akışını periyodik kontrol eder)",
         default: false
+    },
+    showInStreamMenu: {
+        type: OptionType.BOOLEAN,
+        description: "Aktif yayın menüsünde CleanStreamBridge panelini göster",
+        default: true
+    },
+    showInChannelMenu: {
+        type: OptionType.BOOLEAN,
+        description: "Ses kanalı sağ tık menüsünde 'Temiz Yayın Tarayıcısı Başlat' seçeneğini göster",
+        default: true
+    },
+    showInGoLiveModal: {
+        type: OptionType.BOOLEAN,
+        description: "Ekran paylaşımı penceresinde 'Temiz Yayın Tarayıcısı Başlat' butonunu göster",
+        default: true
     }
 });
