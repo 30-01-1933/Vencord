@@ -6,7 +6,7 @@
 
 import { spawn } from "child_process";
 import { app, globalShortcut, IpcMainInvokeEvent } from "electron";
-import { existsSync, mkdirSync } from "fs";
+import { cpSync, existsSync, mkdirSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 
@@ -101,9 +101,17 @@ export async function launchCleanBrowser(
     }
 
     const { candidate, exePath } = found;
-    const profileDir = join(tmpdir(), `csb-clean-browser-${candidate.id}`);
+    const legacyProfileDir = join(tmpdir(), `csb-clean-browser-${candidate.id}`);
+    const profileDir = join(app.getPath("userData"), `csb-clean-browser-${candidate.id}`);
 
     try {
+        if (!existsSync(profileDir) && existsSync(legacyProfileDir)) {
+            try {
+                cpSync(legacyProfileDir, profileDir, { recursive: true });
+            } catch {
+                // If legacy migration fails, fall through and create a fresh persistent profile
+            }
+        }
         mkdirSync(profileDir, { recursive: true });
 
         if (candidate.isFirefox) {
