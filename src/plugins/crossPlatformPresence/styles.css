@@ -1,0 +1,414 @@
+/* CrossPlatformPresence Styles */
+
+.cpp-settings-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.cpp-card {
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--background-secondary, #2b2d31);
+    border: 1px solid var(--background-modifier-accent, rgba(255, 255, 255, 0.08));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cpp-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.cpp-hint {
+    color: var(--text-muted, #949ba4);
+    line-height: 1.4;
+}
+
+.cpp-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--background-modifier-accent, rgba(255, 255, 255, 0.12));
+    background: var(--input-background, #1e1f22);
+    color: var(--text-normal, #f2f3f5);
+    font-size: 13px;
+    outline: none;
+}
+
+.cpp-input:focus {
+    border-color: var(--brand-experiment, #5865f2);
+}
+
+.cpp-modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 16px;
+}
+
+.cpp-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.cpp-field-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--header-secondary, #b5bac1);
+}
+
+.cpp-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.cpp-modal-footer-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cpp-watchlist {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.cpp-watch-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--background-tertiary, #1e1f22);
+}
+
+.cpp-watch-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-normal, #f2f3f5);
+}
+
+.cpp-watch-tags {
+    font-size: 11px;
+    color: var(--text-muted, #949ba4);
+}
+
+.cpp-watch-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+/* Friends Screen UI */
+.cpp-refresh-btn {
+    margin-left: 8px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(88, 101, 242, 0.45);
+    background: rgba(88, 101, 242, 0.16);
+    color: var(--text-normal, #f2f3f5);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease;
+}
+
+.cpp-refresh-btn:hover:not(:disabled) {
+    background: var(--brand-experiment, #5865f2);
+    color: #ffffff;
+}
+
+.cpp-refresh-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.cpp-friends-section {
+    padding: 12px 20px 8px 30px;
+    border-bottom: 1px solid var(--background-modifier-accent, rgba(255, 255, 255, 0.06));
+}
+
+.cpp-section-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--header-secondary, #b5bac1);
+    margin-bottom: 8px;
+}
+
+.cpp-friend-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    transition: background 0.12s ease;
+}
+
+.cpp-friend-row:hover {
+    background: var(--background-modifier-hover, rgba(255, 255, 255, 0.05));
+}
+
+.cpp-avatar-wrap {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+}
+
+.cpp-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.cpp-avatar-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--brand-experiment, #5865f2);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.cpp-offline-dot {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #80848e;
+    border: 2px solid var(--background-primary, #313338);
+}
+
+.cpp-friend-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.cpp-friend-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--header-primary, #f2f3f5);
+}
+
+.cpp-platform-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.cpp-platform-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.cpp-badge-steam {
+    background: rgba(23, 26, 33, 0.9);
+    color: #66c0f4;
+    border: 1px solid rgba(102, 192, 244, 0.35);
+}
+
+.cpp-badge-xbox {
+    background: rgba(16, 124, 16, 0.22);
+    color: #5ee35e;
+    border: 1px solid rgba(94, 227, 94, 0.35);
+}
+
+.cpp-badge-riot {
+    background: rgba(235, 0, 41, 0.2);
+    color: #ff6b81;
+    border: 1px solid rgba(255, 107, 129, 0.35);
+}
+
+.cpp-badge-epic {
+    background: rgba(148, 155, 164, 0.16);
+    color: #b5bac1;
+    border: 1px solid rgba(148, 155, 164, 0.3);
+}
+
+.cpp-platform-icon {
+    flex-shrink: 0;
+}
+
+.cpp-status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.cpp-status-ok {
+    background: rgba(35, 165, 90, 0.18);
+    color: #45d182;
+    border: 1px solid rgba(35, 165, 90, 0.4);
+}
+
+.cpp-status-warn {
+    background: rgba(240, 178, 50, 0.2);
+    color: #f0b232;
+    border: 1px solid rgba(240, 178, 50, 0.45);
+}
+
+.cpp-status-idle {
+    background: rgba(148, 155, 164, 0.16);
+    color: #b5bac1;
+    border: 1px solid rgba(148, 155, 164, 0.3);
+}
+
+/* Riot Sidebar Button (below Quests / Görevler) */
+.cpp-riot-sidebar-li {
+    list-style: none;
+    margin: 1px 8px;
+}
+
+.cpp-riot-sidebar-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--channels-default, #949ba4);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+.cpp-riot-sidebar-btn:hover {
+    background: var(--background-modifier-hover, rgba(255, 255, 255, 0.06));
+    color: var(--interactive-hover, #dbdee1);
+}
+
+.cpp-riot-sidebar-icon {
+    color: #ff4655;
+    flex-shrink: 0;
+}
+
+.cpp-riot-sidebar-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Riot Online Friends Modal */
+.cpp-riot-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 12px;
+    max-height: 460px;
+    overflow-y: auto;
+}
+
+.cpp-riot-warning-box {
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: rgba(240, 178, 50, 0.14);
+    border: 1px solid rgba(240, 178, 50, 0.35);
+    color: #f0b232;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.cpp-riot-friends-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.cpp-riot-friend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: var(--background-secondary, #2b2d31);
+    border: 1px solid var(--background-modifier-accent, rgba(255, 255, 255, 0.06));
+}
+
+.cpp-riot-friend-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.cpp-riot-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #23a55a;
+    flex-shrink: 0;
+}
+
+.cpp-riot-friend-texts {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.cpp-riot-friend-id {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--header-primary, #f2f3f5);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cpp-riot-friend-game {
+    font-size: 12px;
+    color: #ff6b81;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cpp-riot-source-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted, #949ba4);
+    background: var(--background-tertiary, #1e1f22);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
